@@ -206,13 +206,13 @@ if __name__ == "__main__":
     vi_values, vi_policy, vi_iterations = value_iteration(env)
     env.print_value_function(
         vi_values,
-        title=f"Task 1 - Stochastic Value Iteration V* (iters={vi_iterations})"
+        title=f"Task 1 - Value Iteration V* (iters={vi_iterations})"
     )
-    env.print_policy(vi_policy, title="Task 1 - Stochastic Value Iteration Optimal Policy")
+    env.print_policy(vi_policy, title="Task 1 - Value Iteration Optimal Policy")
 
     pi_values, pi_policy, pi_rounds, pi_eval_iters = policy_iteration(env)
     env.print_value_function(
         pi_values,
-        title=f"Task 1 - Stochastic Policy Iteration V* (rounds={pi_rounds}, eval_iters={pi_eval_iters})"
+        title=f"Task 1 - Policy Iteration V* (rounds={pi_rounds}, eval_iters={pi_eval_iters})"
     )
-    env.print_policy(pi_policy, title="Task 1 - Stochastic Policy Iteration Optimal Policy")
+    env.print_policy(pi_policy, title="Task 1 - Policy Iteration Optimal Policy")

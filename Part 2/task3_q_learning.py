@@ -11,7 +11,7 @@ DISCOUNT_FACTOR = 0.9
 EPSILON = 0.1
 LEARNING_RATE = 0.1
 TOTAL_EPISODES = 5000
-PROGRESS_PRINT_INTERVAL = 500
+PROGRESS_PRINT_INTERVAL = 10
 
 
 def select_action_epsilon_greedy(
@@ -170,7 +170,7 @@ def q_learning(
         }
         training_history.append(episode_summary)
 
-        if episode_index % progress_print_interval == 0:
+        if episode_index % progress_print_interval == 0 and episode_index <= 150:
             recent_history = training_history[-progress_print_interval:]
 
             average_reward = sum(item["reward"] for item in recent_history) / len(recent_history)
@@ -189,18 +189,48 @@ def q_learning(
 
     return dict(action_value_function), training_history
 
+def extract_state_values_from_action_values(
+        env: GridWorldEnv,
+        action_value_function: Dict[Tuple[State, Action], float],
+) -> Dict[State, float]:
+
+    state_value_function: Dict[State, float] = {}
+
+    for state in env.get_all_states():
+
+        if env.is_terminal_state(state):
+            state_value_function[state] = 0.0
+            continue
+
+        best_action_value = max(
+            action_value_function.get((state, action), 0.0)
+            for action in env.action_space
+        )
+
+        state_value_function[state] = best_action_value
+
+    return state_value_function
 
 if __name__ == "__main__":
     env = GridWorldEnv(stochastic=True)
 
     learned_action_values, training_history = q_learning(env)
+
     learned_policy = extract_policy_from_action_values(env, learned_action_values)
 
-    print_q_values(env, learned_action_values)
+    learned_state_values = extract_state_values_from_action_values(
+        env,
+        learned_action_values
+    )
+
+    env.print_value_function(
+        learned_state_values,
+        title="Task 3 - Q-Learning State Values"
+    )
+
+    #print_q_values(env, learned_action_values)
+
     env.print_policy(
         learned_policy,
-        title=(
-            f"Task 3 - Q-Learning Policy "
-            f"(stochastic, episodes={TOTAL_EPISODES}, eps={EPSILON}, alpha={LEARNING_RATE})"
-        )
+        title=f"Task 3 - Q-Learning Policy (episodes={TOTAL_EPISODES})"
     )

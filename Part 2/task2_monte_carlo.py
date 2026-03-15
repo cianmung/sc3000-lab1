@@ -142,14 +142,39 @@ def print_q_values(
 
         print()
 
+def extract_state_values_from_action_values(
+        env: GridWorldEnv,
+        action_value_function: Dict[Tuple[State, Action], float],
+) -> Dict[State, float]:
+    state_value_function: Dict[State, float] = {}
+
+    for state in env.get_all_states():
+        if env.is_terminal_state(state):
+            state_value_function[state] = 0.0
+            continue
+
+        best_action_value = max(
+            action_value_function.get((state, action), 0.0)
+            for action in env.action_space
+        )
+        state_value_function[state] = best_action_value
+
+    return state_value_function
 
 if __name__ == "__main__":
     env = GridWorldEnv(stochastic=True)
 
     learned_action_values = monte_carlo_control_first_visit(env)
     learned_policy = extract_policy_from_action_values(env, learned_action_values)
+    learned_state_values = extract_state_values_from_action_values(env, learned_action_values)
 
-    print_q_values(env, learned_action_values)
+    env.print_value_function(
+        learned_state_values,
+        title=f"Task 2 - Monte Carlo State Values (episodes={TOTAL_EPISODES}, eps={EPSILON})"
+    )
+
+    #print_q_values(env, learned_action_values)
+
     env.print_policy(
         learned_policy,
         title=f"Task 2 - Monte Carlo Control Policy (stochastic, episodes={TOTAL_EPISODES}, eps={EPSILON})"
